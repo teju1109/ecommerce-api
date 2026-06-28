@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.teju.ecommerceapi.entity.Order;
+import com.teju.ecommerceapi.exception.ResourceNotFoundException;
 import com.teju.ecommerceapi.repository.OrderRepository;
 import com.teju.ecommerceapi.service.OrderService;
 
@@ -27,29 +28,35 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     public Order getOrderById(Long id) {
-        return orderRepository.findById(id).orElse(null);
+
+        return orderRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Order not found with ID : " + id));
     }
 
     @Override
     public Order updateOrder(Long id, Order order) {
 
-        Order existingOrder = orderRepository.findById(id).orElse(null);
+        Order existingOrder = orderRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Order not found with ID : " + id));
 
-        if (existingOrder != null) {
+        existingOrder.setOrderDate(order.getOrderDate());
+        existingOrder.setTotalAmount(order.getTotalAmount());
+        existingOrder.setStatus(order.getStatus());
+        existingOrder.setCustomer(order.getCustomer());
 
-            existingOrder.setOrderDate(order.getOrderDate());
-            existingOrder.setTotalAmount(order.getTotalAmount());
-            existingOrder.setStatus(order.getStatus());
-            existingOrder.setCustomer(order.getCustomer());
-
-            return orderRepository.save(existingOrder);
-        }
-
-        return null;
+        return orderRepository.save(existingOrder);
     }
 
     @Override
     public void deleteOrder(Long id) {
-        orderRepository.deleteById(id);
+
+        Order order = orderRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Order not found with ID : " + id));
+
+        orderRepository.delete(order);
     }
+
 }

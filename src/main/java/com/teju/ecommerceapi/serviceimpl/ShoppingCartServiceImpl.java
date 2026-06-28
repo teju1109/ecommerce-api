@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.teju.ecommerceapi.entity.ShoppingCart;
+import com.teju.ecommerceapi.exception.ResourceNotFoundException;
 import com.teju.ecommerceapi.repository.ShoppingCartRepository;
 import com.teju.ecommerceapi.service.ShoppingCartService;
 
@@ -27,28 +28,33 @@ public class ShoppingCartServiceImpl implements ShoppingCartService {
 
     @Override
     public ShoppingCart getCartById(Long id) {
-        return shoppingCartRepository.findById(id).orElse(null);
+
+        return shoppingCartRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Shopping Cart not found with ID : " + id));
     }
 
     @Override
     public ShoppingCart updateCart(Long id, ShoppingCart cart) {
 
-        ShoppingCart existingCart = shoppingCartRepository.findById(id).orElse(null);
+        ShoppingCart existingCart = shoppingCartRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Shopping Cart not found with ID : " + id));
 
-        if (existingCart != null) {
+        existingCart.setCreatedDate(cart.getCreatedDate());
+        existingCart.setStatus(cart.getStatus());
+        existingCart.setCustomer(cart.getCustomer());
 
-            existingCart.setCreatedDate(cart.getCreatedDate());
-            existingCart.setStatus(cart.getStatus());
-            existingCart.setCustomer(cart.getCustomer());
-
-            return shoppingCartRepository.save(existingCart);
-        }
-
-        return null;
+        return shoppingCartRepository.save(existingCart);
     }
 
     @Override
     public void deleteCart(Long id) {
-        shoppingCartRepository.deleteById(id);
+
+        ShoppingCart cart = shoppingCartRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Shopping Cart not found with ID : " + id));
+
+        shoppingCartRepository.delete(cart);
     }
 }

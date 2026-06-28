@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.teju.ecommerceapi.entity.Payment;
+import com.teju.ecommerceapi.exception.ResourceNotFoundException;
 import com.teju.ecommerceapi.repository.PaymentRepository;
 import com.teju.ecommerceapi.service.PaymentService;
 
@@ -27,31 +28,36 @@ public class PaymentServiceImpl implements PaymentService {
 
     @Override
     public Payment getPaymentById(Long id) {
-        return paymentRepository.findById(id).orElse(null);
+
+        return paymentRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Payment not found with ID : " + id));
     }
 
     @Override
     public Payment updatePayment(Long id, Payment payment) {
 
-        Payment existingPayment = paymentRepository.findById(id).orElse(null);
+        Payment existingPayment = paymentRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Payment not found with ID : " + id));
 
-        if (existingPayment != null) {
+        existingPayment.setAmount(payment.getAmount());
+        existingPayment.setPaymentMethod(payment.getPaymentMethod());
+        existingPayment.setPaymentStatus(payment.getPaymentStatus());
+        existingPayment.setPaymentDate(payment.getPaymentDate());
+        existingPayment.setOrder(payment.getOrder());
 
-            existingPayment.setAmount(payment.getAmount());
-            existingPayment.setPaymentMethod(payment.getPaymentMethod());
-            existingPayment.setPaymentStatus(payment.getPaymentStatus());
-            existingPayment.setPaymentDate(payment.getPaymentDate());
-            existingPayment.setOrder(payment.getOrder());
-
-            return paymentRepository.save(existingPayment);
-        }
-
-        return null;
+        return paymentRepository.save(existingPayment);
     }
 
     @Override
     public void deletePayment(Long id) {
-        paymentRepository.deleteById(id);
+
+        Payment payment = paymentRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Payment not found with ID : " + id));
+
+        paymentRepository.delete(payment);
     }
 
 }

@@ -3,6 +3,7 @@ package com.teju.ecommerceapi.controller;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
 import org.springframework.web.bind.annotation.*;
 
 import com.teju.ecommerceapi.entity.Customer;
@@ -49,4 +50,29 @@ public class CustomerController {
         customerService.deleteCustomer(id);
         return "Customer Deleted Successfully";
     }
+
+    @GetMapping("/name/{customerName}")
+    public List<Customer> getCustomersByName(@PathVariable String customerName) {
+        return customerService.getCustomersByName(customerName);
+    }
+
+    @GetMapping("/email/{email}")
+    public Customer getCustomerByEmail(@PathVariable String email) {
+        return customerService.getCustomerByEmail(email);
+    }
+
+    @GetMapping("/search/{name}")
+    public List<Customer> searchCustomers(@PathVariable String name) {
+        return customerService.searchCustomers(name);
+    }
+
+    @GetMapping("/pagination")
+    public Page<Customer> getCustomersWithPagination(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "5") int size,
+            @RequestParam(defaultValue = "customerName") String sortBy) {
+
+        return customerService.getCustomersWithPagination(page, size, sortBy);
+    }
+
 }

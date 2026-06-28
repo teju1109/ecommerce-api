@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.teju.ecommerceapi.entity.OrderItem;
+import com.teju.ecommerceapi.exception.ResourceNotFoundException;
 import com.teju.ecommerceapi.repository.OrderItemRepository;
 import com.teju.ecommerceapi.service.OrderItemService;
 
@@ -27,30 +28,35 @@ public class OrderItemServiceImpl implements OrderItemService {
 
     @Override
     public OrderItem getOrderItemById(Long id) {
-        return orderItemRepository.findById(id).orElse(null);
+
+        return orderItemRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Order Item not found with ID : " + id));
     }
 
     @Override
     public OrderItem updateOrderItem(Long id, OrderItem orderItem) {
 
-        OrderItem existingOrderItem = orderItemRepository.findById(id).orElse(null);
+        OrderItem existingOrderItem = orderItemRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Order Item not found with ID : " + id));
 
-        if(existingOrderItem != null) {
+        existingOrderItem.setQuantity(orderItem.getQuantity());
+        existingOrderItem.setPrice(orderItem.getPrice());
+        existingOrderItem.setOrder(orderItem.getOrder());
+        existingOrderItem.setProduct(orderItem.getProduct());
 
-            existingOrderItem.setQuantity(orderItem.getQuantity());
-            existingOrderItem.setPrice(orderItem.getPrice());
-            existingOrderItem.setOrder(orderItem.getOrder());
-            existingOrderItem.setProduct(orderItem.getProduct());
-
-            return orderItemRepository.save(existingOrderItem);
-        }
-
-        return null;
+        return orderItemRepository.save(existingOrderItem);
     }
 
     @Override
     public void deleteOrderItem(Long id) {
-        orderItemRepository.deleteById(id);
+
+        OrderItem orderItem = orderItemRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Order Item not found with ID : " + id));
+
+        orderItemRepository.delete(orderItem);
     }
 
 }
